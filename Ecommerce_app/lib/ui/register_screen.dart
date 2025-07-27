@@ -179,7 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text("Already have an account?"),
                   TextButton(
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         (MaterialPageRoute(
                           builder: (context) => LoginScreen(),

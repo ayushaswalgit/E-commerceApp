@@ -1,9 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/models/user_model.dart';
 import 'package:ecommerce_app/services/firestore_api.dart';
-import 'package:ecommerce_app/ui/buyer_home_screen.dart';
+import 'package:ecommerce_app/ui/buyer_screens/buyer_home_screen.dart';
 import 'package:ecommerce_app/ui/register_screen.dart';
-import 'package:ecommerce_app/ui/seller_dashboard_screen.dart';
+import 'package:ecommerce_app/ui/seller_screens/seller_dashboard_screen.dart';
+import 'package:ecommerce_app/ui/widget/app_bottom_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -45,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final role = finaluser['role'];
 
         if (user != null) {
-          // final uid = user.uid;
+
           final userDoc =
               await FirebaseFirestore.instance
                   .collection('users')
@@ -79,14 +80,16 @@ class _LoginScreenState extends State<LoginScreen> {
         ).showSnackBar(SnackBar(content: Text('Welcome')));
 
         if (role == 'buyer') {
-          Navigator.push(
+          Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => BuyerHomeScreen()),
+            MaterialPageRoute(builder: (context) => AppBottomBar(role:'buyer' ,)),
           );
         } else {
-          Navigator.push(
+
+
+          Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => SellerDashboardScreen()),
+            MaterialPageRoute(builder: (context) => AppBottomBar(role:'seller' ,)),
           );
         }
       } catch (e) {

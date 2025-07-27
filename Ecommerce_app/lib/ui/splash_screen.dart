@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/services/firestore_api.dart';
-import 'package:ecommerce_app/ui/buyer_home_screen.dart';
+import 'package:ecommerce_app/ui/buyer_screens/buyer_home_screen.dart';
 import 'package:ecommerce_app/ui/register_screen.dart';
-import 'package:ecommerce_app/ui/seller_dashboard_screen.dart';
+import 'package:ecommerce_app/ui/seller_screens/seller_dashboard_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
