@@ -1,9 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecommerce_app/services/custom_hive_storage.dart';
 import 'package:ecommerce_app/services/firestore_api.dart';
-import 'package:ecommerce_app/ui/buyer_screens/buyer_home_screen.dart';
 import 'package:ecommerce_app/ui/register_screen.dart';
-import 'package:ecommerce_app/ui/seller_screens/seller_dashboard_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:ecommerce_app/ui/widget/app_bottom_bar.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -15,13 +13,10 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   @override
-
-
-  fireEvent()async {
-
-
+  fireEvent() async {
     await FirestoreApi.analytics.logScreenView(screenName: 'Splash_Screen');
   }
+
   void initState() {
     // TODO: implement initState
     super.initState();
@@ -32,35 +27,44 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _navgateToNext() async {
     await Future.delayed(Duration(seconds: 3));
 
-    final user = FirebaseAuth.instance.currentUser;
+    final user = CustomHiveStorage.getUser();
 
-    if (user != null)
+
+
+    if (!mounted) return;
+
+
+    if (user != null)  {
       try {
-        final doc =
-            await FirebaseFirestore.instance
-                .collection('user')
-                .doc(user.uid)
-                .get();
-        if (doc.exists && doc.data() != null) {
-          final data = doc.data()!;
-          final role = doc['role'];
-          if (role == 'buyer') {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => BuyerHomeScreen()),
-            );
-          } else if (role == 'seller') {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => SellerDashboardScreen()),
-            );
-          } else {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => RegisterScreen()),
-            );
-          }
+
+
+        print("null nhi hai ");
+      print('User Role: ${user.role}');
+
+      final role = user.role.trim();
+
+
+
+      if (role == 'buyer') {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AppBottomBar(role: 'buyer'),
+            ),
+          );
+        } else if (role == 'seller')  {
+
+
+
+          Navigator.pushReplacement(
+            context,
+          await  MaterialPageRoute(
+              builder: (context) => AppBottomBar(role: 'seller'),
+            ),
+          );
         } else {
+
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => RegisterScreen()),
@@ -72,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen> {
           MaterialPageRoute(builder: (_) => RegisterScreen()),
         );
       }
-    else {
+    } else {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => RegisterScreen()),

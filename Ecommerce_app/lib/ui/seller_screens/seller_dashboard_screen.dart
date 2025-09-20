@@ -1,5 +1,4 @@
 import 'package:ecommerce_app/cubit/product_cubit.dart';
-import 'package:ecommerce_app/ui/seller_screens/add_product_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,9 +16,15 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    final sellerId = FirebaseAuth.instance.currentUser!.uid;
-    context.read<ProductCubit>().fetchProduct(sellerId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final sellerId = FirebaseAuth.instance.currentUser!.uid;
+
+      print('Hello ${FirebaseAuth.instance.currentUser == null }');
+      context.read<ProductCubit>().fetchProduct(sellerId);
+      print('Hello2 $sellerId}');
+    });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,6 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
         backgroundColor: Colors.blue,
         title: const Text('Dashboard'),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -39,26 +43,30 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           children: [
             Text(
               'Hello, ${user?.email ?? "Seller"} 👋',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style:  TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
+             SizedBox(height: 10),
             BlocBuilder<ProductCubit, ProductState>(
               builder: (context, state) {
                 if (state is ProductLoading) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is ProductLoaded) {
-                  final products = state.products
-                      .where((p) => p.name
-                      .toLowerCase()
-                      .contains(_searchQuery.toLowerCase()))
-                      .toList();
-                  final totalStock =
-                  products.fold<int>(0, (sum, p) => sum + p.stock);
+                  final products =
+                      state.products
+                          .where(
+                            (p) => p.name.toLowerCase().contains(
+                              _searchQuery.toLowerCase(),
+                            ),
+                          )
+                          .toList();
+                  final totalStock = products.fold<int>(
+                    0,
+                    (sum, p) => sum + p.stock,
+                  );
 
                   return Expanded(
                     child: Column(
                       children: [
-
                         Row(
                           children: [
                             Expanded(
@@ -102,43 +110,53 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
 
                         // Product List
                         Expanded(
-                          child: products.isEmpty
-                              ? const Center(
-                            child: Text('No products found.'),
-                          )
-                              : RefreshIndicator(
-                            onRefresh: () async {
-                              final sellerId = FirebaseAuth
-                                  .instance.currentUser!.uid;
-                              context
-                                  .read<ProductCubit>()
-                                  .fetchProduct(sellerId);
-                            },
-                            child: ListView.builder(
-                              itemCount: products.length,
-                              itemBuilder: (context, index) {
-                                final product = products[index];
-                                return Card(
-                                  margin: const EdgeInsets.symmetric(
-                                      vertical: 5),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                    BorderRadius.circular(12),
+                          child:
+                              products.isEmpty
+                                  ? const Center(
+                                    child: Text('No products found.'),
+                                  )
+                                  : RefreshIndicator(
+                                    onRefresh: () async {
+                                      final sellerId =
+                                          FirebaseAuth
+                                              .instance
+                                              .currentUser!
+                                              .uid;
+                                      context.read<ProductCubit>().fetchProduct(
+                                        sellerId,
+                                      );
+                                    },
+                                    child: ListView.builder(
+                                      itemCount: products.length,
+                                      itemBuilder: (context, index) {
+                                        final product = products[index];
+                                        return Card(
+                                          margin: const EdgeInsets.symmetric(
+                                            vertical: 5,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: ListTile(
+                                            leading: const Icon(
+                                              Icons.shopping_bag,
+                                              color: Colors.blue,
+                                            ),
+                                            title: Text(product.name),
+                                            subtitle: Text(
+                                              'Stock: ${product.stock} | ₹${product.price}',
+                                            ),
+                                            trailing: const Icon(
+                                              Icons.arrow_forward_ios,
+                                              size: 16,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ),
-                                  child: ListTile(
-                                    leading: const Icon(Icons.shopping_bag,
-                                        color: Colors.blue),
-                                    title: Text(product.name),
-                                    subtitle: Text(
-                                        'Stock: ${product.stock} | ₹${product.price}'),
-                                    trailing: const Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 16),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
                         ),
                       ],
                     ),
@@ -173,9 +191,10 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
         children: [
           Icon(icon, size: 30, color: Colors.blue),
           const SizedBox(height: 5),
-          Text(value,
-              style:
-              const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           Text(title, style: const TextStyle(fontSize: 14)),
         ],
       ),

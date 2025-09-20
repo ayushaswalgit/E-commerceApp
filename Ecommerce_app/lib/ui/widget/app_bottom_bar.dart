@@ -25,14 +25,14 @@ class _AppBottomBarState extends State<AppBottomBar> {
   final  _pageController = PageController();
 
   List<Widget> getScreens() {
-    if (widget.role == 'seller') {
-      return const [
+    if (widget.role . toLowerCase() .trim() == 'seller') {
+      return  [
         SellerDashboardScreen(),
         AddProductScreen(),
         SellerProfileScreen(),
       ];
     } else {
-      return const [
+      return  [
         BuyerHomeScreen(),
         BuyerCartScreen(),
         BuyerProfileScreen(),
@@ -41,7 +41,7 @@ class _AppBottomBarState extends State<AppBottomBar> {
   }
 
   List<BottomBarItem> getTabs() {
-    if (widget.role == 'seller') {
+    if (widget.role . toLowerCase() .trim() == 'seller') {
       return [
         BottomBarItem(inActiveItem: const Icon(Icons.dashboard), activeItem: const Icon(Icons.dashboard), itemLabel: 'Dashboard'),
         BottomBarItem(inActiveItem: const Icon(Icons.add_box), activeItem: const Icon(Icons.add_box), itemLabel: 'Add'),
@@ -56,10 +56,27 @@ class _AppBottomBarState extends State<AppBottomBar> {
     }
   }
 
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = getScreens();
     final tabs = getTabs();
+
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_controller.index >= screens.length) {
+        _controller.jumpTo(0);
+        _pageController.jumpToPage(0);
+      }
+    });
+
 
     return BlocBuilder<BottomBarCubit, BottomBarState>(
       builder: (context, state) {
@@ -67,6 +84,8 @@ class _AppBottomBarState extends State<AppBottomBar> {
           return Scaffold(
             body:
             PageView(
+              key: ValueKey(widget.role),
+
               controller: _pageController,
               children: screens,
               onPageChanged: (index) {

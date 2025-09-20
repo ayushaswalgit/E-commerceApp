@@ -19,13 +19,27 @@ class ProductCubit extends Cubit<ProductState> {
   }
 
   Future<void> fetchProduct(String sellerId) async {
+    print(" fetchProduct called with $sellerId");
     try {
       emit(ProductLoading());
 
-     final products = await FirestoreApi.fetchProducts(sellerId);
-     emit(ProductLoaded(products));
-    } catch (e) {
+      final products = await FirestoreApi.fetchProducts(sellerId);
+      print(" Products fetched: ${products.length}");
 
+      emit(ProductLoaded(products));
+    } catch (e) {
+      print(" Error in fetchProduct: $e");
+      emit(ProductError(message: e.toString()));
+    }
+  }
+
+  Future<void> fetchAllProducts() async {
+    try {
+      emit(ProductLoading());
+
+      final products = await FirestoreApi.fetchAllProducts();
+      emit(ProductLoaded(products));
+    } catch (e) {
       emit(ProductError(message: e.toString()));
     }
   }

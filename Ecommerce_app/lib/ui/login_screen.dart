@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/models/user_model.dart';
+import 'package:ecommerce_app/services/custom_hive_storage.dart';
 import 'package:ecommerce_app/services/firestore_api.dart';
 import 'package:ecommerce_app/ui/buyer_screens/buyer_home_screen.dart';
 import 'package:ecommerce_app/ui/register_screen.dart';
@@ -41,18 +42,14 @@ class _LoginScreenState extends State<LoginScreen> {
         final uid = user!.uid;
 
         final finaluser =
-            await FirebaseFirestore.instance.collection('users').doc(uid).get();
+            await FirestoreApi.users.doc(uid).get();
 
         final role = finaluser['role'];
 
-        if (user != null) {
 
-          final userDoc =
-              await FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(uid)
-                  .get();
-          final userData = userDoc.data();
+
+
+          final userData = finaluser.data();
 
           if (userData != null) {
             final user = UserModel(
@@ -69,11 +66,14 @@ class _LoginScreenState extends State<LoginScreen> {
               },
             );
 
+           CustomHiveStorage.saveUser(user);
 
-            final Box = Hive.box<UserModel>('userBox');
-            Box.put('currentUser', user);
+
+
           }
-        }
+
+          print('role$role');
+
 
         ScaffoldMessenger.of(
           context,

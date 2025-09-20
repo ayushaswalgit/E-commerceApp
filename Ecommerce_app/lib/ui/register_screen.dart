@@ -124,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       keyboardType: TextInputType.emailAddress,
                     ),
-                    SizedBox(height: 16),
+
 
                     // Password
                     TextFormField(

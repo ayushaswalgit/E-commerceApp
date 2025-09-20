@@ -1,4 +1,6 @@
 import 'package:ecommerce_app/cubit/bottom_bar_cubit.dart';
+import 'package:ecommerce_app/cubit/cart_cubit.dart';
+import 'package:ecommerce_app/cubit/order__cubit.dart';
 import 'package:ecommerce_app/cubit/product_cubit.dart';
 import 'package:ecommerce_app/firebase_options.dart';
 import 'package:ecommerce_app/models/user_model.dart';
@@ -15,6 +17,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
+  Hive.registerAdapter(UserModelAdapter());
+
   await Hive.openBox<UserModel>('userBox');
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -32,11 +36,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => ProductCubit()),
-        BlocProvider(create: (context) => BottomBarCubit())],
+      providers: [
+        BlocProvider(create: (context) => ProductCubit()),
+        BlocProvider(create: (context) => OrderCubit()),
+
+        BlocProvider(create: (context) => CartCubit()),
+        BlocProvider(create: (context) => BottomBarCubit()),
+      ],
       child: MaterialApp(
         title: 'Flutter Demo',
-        theme:AppTheme.lightTheme,
+        theme: AppTheme.lightTheme,
         home: SplashScreen(),
       ),
     );
